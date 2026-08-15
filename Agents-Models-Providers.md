@@ -17,6 +17,7 @@ Supported fields:
 - `max_tokens`
 - `temperature`
 - `max_tool_iterations`
+- `llm_loop_timeout_minutes` (default `0` = disabled)
 
 ```json
 {
@@ -49,6 +50,7 @@ Supported fields:
       {
         "id": "coder",
         "name": "Coding Agent",
+        "description": "Specialized coding assistant for development tasks",
         "workspace": "~/.lele/workspace-coder",
         "model": {
           "primary": "my-openai-compatible/fast",
@@ -56,10 +58,11 @@ Supported fields:
         },
         "skills": ["github", "tmux"],
         "subagents": {
-          "allow_agents": ["coder"],
+          "allow_agents": ["coder", "reviewer"],
           "model": {
             "primary": "my-openai-compatible/o4-mini"
-          }
+          },
+          "max_iterations": 100
         },
         "temperature": 0.2
       }
@@ -67,6 +70,15 @@ Supported fields:
   }
 }
 ```
+
+### New Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `description` | string | Human-readable description, shown in subagent listings and the system prompt |
+| `subagents.model` | object | Model override for subagents spawned by this agent |
+| `subagents.max_iterations` | int | Iteration limit for subagents (default: 100) |
+| `subagents.allow_agents` | []string | Which agent IDs subagents can target (`"*"` for all) |
 
 ## Agent Bindings
 
@@ -126,7 +138,16 @@ Providers can declare model aliases:
 }
 ```
 
+## Adding Providers via TUI
+
+The `/connect` command provides a guided flow with 10 built-in provider presets:
+
+- OpenAI, Anthropic, OpenRouter, Gemini, DeepSeek, Ollama, Zhipu, Groq, Moonshot, NVIDIA
+
+Each preset pre-fills the API base URL, API key hint, and model hint. After saving the provider, the form continues with model configuration (alias, name, context window, max tokens, vision).
+
 ## Related Pages
 
 - [[Model-Routing]]
 - [[Configuration]]
+- [[Keyring]]

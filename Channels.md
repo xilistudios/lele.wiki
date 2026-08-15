@@ -24,6 +24,15 @@ After configuring, start:
 lele gateway
 ```
 
+## Session Unification
+
+All channels participate in a unified routing system. This means:
+
+- The same user across Telegram, Discord, and Web shares session context via identity linking
+- `peer_kind` and `peer_id` metadata route conversations correctly
+- Groups remain isolated per-channel
+- 38 routing tests including cross-channel scenarios
+
 ## Channel Reference
 
 ### Telegram
@@ -80,3 +89,4 @@ The gateway only initializes a channel when its required config is present:
 
 - [[Client-API]]
 - [[Web-UI]]
+- [[Session-and-Workspace]]

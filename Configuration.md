@@ -9,12 +9,12 @@ Complete reference for `~/.lele/config.json`.
 - `session` — Ephemeral session behavior
 - `channels` — All channel configs (Telegram, Discord, etc.)
 - `providers` — Built-in and custom provider entries
-- `tools` — Web search, cron, exec settings
+- `tools` — Web search, cron, exec, secret settings
 - `heartbeat` — Periodic task execution
 - `devices` — Device event monitoring
-- `gateway` — Gateway host/port
+- `server` — Unified HTTP server config (host/port)
+- `updates` — Self-update behavior
 - `logs` — Logging configuration
-- `server` — Unified HTTP server config
 
 ## Minimal Example
 
@@ -58,6 +58,30 @@ Services served:
 - `/health` — Health check
 - `/ready` — Readiness check
 
+## `updates`
+
+Controls self-update behavior:
+
+```json
+{
+  "updates": {
+    "enabled": true,
+    "channel": "stable",
+    "repo": ""
+  }
+}
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | bool | `true` | Allow checking and applying updates |
+| `channel` | string | `"stable"` | Release channel (only `stable` supported) |
+| `repo` | string | `""` | Override GitHub repo (`owner/name`); empty = `xilistudios/lele` |
+
+Env overrides: `LELE_UPDATES_ENABLED`, `LELE_UPDATES_CHANNEL`, `LELE_UPDATES_REPO`.
+
+See [[Self-Update]] for details.
+
 ## `logs`
 
 ```json
@@ -79,10 +103,14 @@ Many config keys can be overridden via `LELE_*` environment variables:
 - `LELE_AGENTS_DEFAULTS_MODEL`
 - `LELE_CHANNELS_NATIVE_ENABLED`
 - `LELE_TOOLS_CRON_EXEC_TIMEOUT_MINUTES`
+- `LELE_TOOLS_WEB_SEARXNG_INSTANCE_URL`
 - `LELE_LOGS_PATH`
+- `LELE_UPDATES_ENABLED`
+- `LELE_GOAL_JUDGE_MODE`
 
 ## Related Pages
 
 - [[Agents-Models-Providers]]
 - [[Channels]]
 - [[Tools]]
+- [[Self-Update]]

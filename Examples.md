@@ -41,10 +41,17 @@ Concrete configuration snippets for common setups.
       {
         "id": "coder",
         "name": "Coding Agent",
+        "description": "Specialized coding assistant",
         "workspace": "~/.lele/workspace-coder",
         "model": {
           "primary": "my-openai-compatible/fast",
           "fallbacks": ["openrouter/auto"]
+        },
+        "subagents": {
+          "model": {
+            "primary": "my-openai-compatible/o4-mini"
+          },
+          "max_iterations": 200
         }
       }
     ]
@@ -62,7 +69,7 @@ Concrete configuration snippets for common setups.
       "api_key": "YOUR_API_KEY",
       "api_base": "https://example.com/v1",
       "models": {
-        "fast": { "model": "gpt-4o-mini" },
+        "fast": { "model": "gpt-4o-mini", "vision": true },
         "reasoning": {
           "model": "o4-mini",
           "reasoning": { "effort": "medium" }
@@ -72,6 +79,66 @@ Concrete configuration snippets for common setups.
   }
 }
 ```
+
+## SearXNG Web Search
+
+```json
+{
+  "tools": {
+    "web": {
+      "searxng": {
+        "enabled": true,
+        "instance_url": "https://search.example.com",
+        "categories": "general",
+        "language": "auto",
+        "safesearch": 0,
+        "max_results": 5
+      }
+    }
+  }
+}
+```
+
+Requires JSON output enabled on the SearXNG instance (`settings.yml` → `search.formats: [html, json]`).
+
+## Cron Jobs
+
+```bash
+# Every 2 hours
+lele cron add --name reminder --message "Check backups" --every 7200
+
+# Daily at 9 AM
+lele cron add --name daily --message "Summarize errors" --cron "0 9 * * *"
+```
+
+## Cron Job Spawning a Subagent
+
+```json
+{
+  "action": "add",
+  "message": "Daily health check",
+  "cron_expr": "0 9 * * *",
+  "spawn": {
+    "task": "Perform health check and report status",
+    "label": "healthcheck",
+    "agent_id": "coder",
+    "guidance": "Report only if problems found",
+    "model": "anthropic:claude-sonnet"
+  }
+}
+```
+
+## Using the Secret Tool
+
+Agents can reference stored secrets without exposing values:
+
+```
+Use the secret tool to get my GitHub token, then use it to authenticate with the API.
+```
+
+The agent calls `secret` with `action: "get"` and `name: "github.token"`. The value is substituted at runtime and never appears in logs.
+
+Store secrets via the TUI secrets modal or the keyring API.
 
 ## Web UI + Native API
 
@@ -112,14 +179,13 @@ Run: `lele gateway`
 
 Run: `lele gateway`
 
-## Cron Jobs
+## Self-Update
 
 ```bash
-# Every 2 hours
-lele cron add --name reminder --message "Check backups" --every 7200
-
-# Daily at 9 AM
-lele cron add --name daily --message "Summarize errors" --cron "0 9 * * *"
+lele update --check          # Check for new version
+lele update                  # Install latest
+lele update --version v0.7.0 # Install specific version
+lele update --rollback       # Revert to previous
 ```
 
 ## Related Pages
@@ -127,3 +193,5 @@ lele cron add --name daily --message "Summarize errors" --cron "0 9 * * *"
 - [[Agents-Models-Providers]]
 - [[Channels]]
 - [[Getting-Started]]
+- [[Keyring]]
+- [[Self-Update]]

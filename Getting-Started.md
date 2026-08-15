@@ -10,6 +10,8 @@ This guide covers installing Lele, initializing its local state, and starting th
 
 ## Install From Script (Recommended)
 
+### Linux / macOS / BSD
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/xilistudios/lele/main/install.sh | sh
 ```
@@ -18,13 +20,29 @@ Options:
 
 ```bash
 # Install a specific version
-curl -fsSL https://raw.githubusercontent.com/xilistudios/lele/main/install.sh | sh -s -- --version v0.1.0
+curl -fsSL https://raw.githubusercontent.com/xilistudios/lele/main/install.sh | sh -s -- --version v0.7.5
 
 # Custom install prefix (default: ~/.local)
 curl -fsSL https://raw.githubusercontent.com/xilistudios/lele/main/install.sh | sh -s -- --prefix /usr/local
 ```
 
-The script detects your OS and architecture, downloads the correct binary, verifies its SHA256 checksum, and installs it.
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/xilistudios/lele/main/install.ps1 | iex
+```
+
+Options:
+
+```powershell
+# Install a specific version
+irm https://raw.githubusercontent.com/xilistudios/lele/main/install.ps1 | iex -Args "-Version", "v0.7.5"
+
+# Custom install directory
+irm https://raw.githubusercontent.com/xilistudios/lele/main/install.ps1 | iex -Args "-InstallDir", "C:\tools"
+```
+
+The scripts detect your OS and architecture, download the correct binary, verify its SHA256 checksum, and install it.
 
 ## Install From Source
 
@@ -58,8 +76,9 @@ The onboarding flow can:
 ```
 ~/.lele/
 ├── config.json
+├── lele.db          # SQLite database (created at first run)
 ├── logs/
-├── native_clients.json
+├── backups/         # Binary backups for rollback
 ├── tmp/
 └── workspace/
 ```
@@ -71,6 +90,7 @@ The onboarding flow can:
 ```bash
 lele agent
 lele agent -m "Summarize this repository"
+lele agent --session <id>   # Resume a previous session
 ```
 
 ### Gateway (Channels + Web + API)
@@ -87,13 +107,23 @@ lele gateway
 4. Start `lele gateway`
 5. Open the local web app and pair using the PIN
 
+## Keeping Lele Updated
+
+```bash
+lele update --check   # Check if a new version is available
+lele update           # Download and install the latest release
+lele update --rollback # Revert to the previous version
+```
+
+See [[Self-Update]] for full details.
+
 ## Common Paths
 
 - Config: `~/.lele/config.json`
+- Database: `~/.lele/lele.db`
 - Logs: `~/.lele/logs`
+- Backups: `~/.lele/backups`
 - Workspace: `~/.lele/workspace`
-- Web PID file: `~/.lele/web.pid`
-- Web log: `~/.lele/logs/web.log`
 
 ## Useful Make Targets
 
@@ -104,3 +134,9 @@ lele gateway
 - `make vet` — Static analysis
 - `make install` — Install to `~/.local/bin`
 - `make clean` — Remove build artifacts
+
+## Related Pages
+
+- [[Configuration]]
+- [[CLI-Reference]]
+- [[Deployment]]

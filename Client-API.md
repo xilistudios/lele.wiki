@@ -77,6 +77,36 @@ All endpoints require `Authorization: Bearer <token>` unless stated.
 | GET | `/api/v1/chat/sessions/{key}/summary` | Session summary |
 | POST | `/api/v1/chat/sessions/{key}/compact` | Compact session |
 
+### Cron Jobs
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v1/cron` | List all cron jobs |
+| POST | `/api/v1/cron` | Create a cron job |
+| PUT | `/api/v1/cron/{id}` | Update a cron job |
+| DELETE | `/api/v1/cron/{id}` | Delete a cron job |
+| POST | `/api/v1/cron/{id}/run` | Run a job immediately |
+| POST | `/api/v1/cron/{id}/enable` | Enable a job |
+| POST | `/api/v1/cron/{id}/disable` | Disable a job |
+
+### System
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v1/system/version` | Get current and latest version |
+| POST | `/api/v1/updates/check` | Check for updates |
+| POST | `/api/v1/updates/apply` | Apply an update |
+| GET | `/api/v1/updates/status` | Get update status |
+| POST | `/api/v1/updates/rollback` | Rollback to previous version |
+| POST | `/api/v1/system/restart` | Restart the service |
+
+### Agents
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v1/agents` | List agents |
+| GET | `/api/v1/agents/{id}` | Get agent info |
+
 ### Files
 
 ```
@@ -88,8 +118,6 @@ Content-Type: multipart/form-data
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/v1/agents` | List agents |
-| GET | `/api/v1/agents/{id}` | Get agent info |
 | GET | `/api/v1/tools` | List tools |
 | GET | `/api/v1/models` | List models |
 | GET | `/api/v1/config` | Get config |
@@ -130,6 +158,7 @@ Messages follow a versioned envelope:
 - `message.ack` — Message received
 - `message.stream` — Streaming response chunk
 - `message.complete` — Message finished
+- `message.thinking` — Thinking/reasoning chunk
 - `tool.executing` — Tool is running
 - `tool.result` — Tool result
 - `approval.request` — Approval needed
@@ -139,3 +168,4 @@ Messages follow a versioned envelope:
 
 - [[Web-UI]]
 - [[Channels]]
+- [[Self-Update]]

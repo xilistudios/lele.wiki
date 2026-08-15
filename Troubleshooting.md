@@ -86,6 +86,44 @@ Typical causes:
 - External webhook/bridge not reachable
 - Provider credentials missing
 
+## SQLite Database Issues
+
+The SQLite database is at `~/.lele/lele.db`. If it becomes corrupted:
+
+```bash
+# Check database integrity
+sqlite3 ~/.lele/lele.db "PRAGMA integrity_check;"
+```
+
+To migrate from legacy JSON storage:
+
+```bash
+lele migrate-storage --dry-run  # Preview first
+lele migrate-storage            # Run migration
+```
+
+## Self-Update Issues
+
+```bash
+lele update --check   # Check current vs latest
+lele version          # Show current version
+```
+
+If an update fails or causes problems:
+
+```bash
+lele update --rollback   # Restore previous binary
+```
+
+The previous binary is kept in `~/.lele/backups/`. Dev builds (`version == "dev"`) require `--force` to update.
+
+## Keyring / Secret Access Issues
+
+If an agent cannot access a secret:
+- Check the secret's `scope` — it may be restricted to other agents
+- Verify the OS keychain is available (or fallback key file exists)
+- Check audit logs for denied access records
+
 ## Logs to Inspect
 
 - `~/.lele/logs/info-YYYY-MM-DD.log`
@@ -97,3 +135,5 @@ Typical causes:
 - [[Getting-Started]]
 - [[Channels]]
 - [[Client-API]]
+- [[Self-Update]]
+- [[Keyring]]

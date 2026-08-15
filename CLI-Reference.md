@@ -14,8 +14,10 @@ Complete reference of Lele's top-level CLI commands and subcommands.
 | `lele status` | Show runtime/config status |
 | `lele cron` | Manage scheduled jobs |
 | `lele migrate` | Migrate from OpenClaw |
+| `lele migrate-storage` | Migrate storage from JSON to SQLite |
 | `lele skills` | Manage skills |
 | `lele client` | Manage native channel clients |
+| `lele update` | Self-update from GitHub Releases |
 | `lele version` | Show version information |
 
 ## `lele agent`
@@ -23,7 +25,11 @@ Complete reference of Lele's top-level CLI commands and subcommands.
 ```bash
 lele agent
 lele agent -m "What changed in this repo?"
+lele agent --session <id>    # Resume a previous session
+lele agent -s <id>           # Short form
 ```
+
+When exiting with an active chat, the TUI prints the resume command so you can pick up where you left off.
 
 ## `lele auth`
 
@@ -44,10 +50,6 @@ Starts the main runtime: agent loop, channels, cron service, heartbeat service, 
 ```bash
 lele gateway --debug
 ```
-
-## `lele web`
-
-The web UI is served by the gateway server. Use `lele gateway` to start it.
 
 ## `lele cron`
 
@@ -74,6 +76,8 @@ lele skills install sipeed/lele-skills/weather
 lele skills remove weather
 ```
 
+Skills are discovered from multiple paths: workspace, global, and custom repos configured in `workspace.skills`.
+
 ## `lele client`
 
 Manage native channel clients.
@@ -87,6 +91,49 @@ lele client remove <client_id>
 lele client status
 ```
 
+## `lele update`
+
+Self-update from GitHub Releases (stable channel only).
+
+```bash
+lele update                    # Check and install the latest version
+lele update --check            # Only check if an update is available
+lele update --yes              # Install without confirmation
+lele update --version vX.Y.Z  # Install a specific version
+lele update --rollback         # Restore the previous binary from backup
+lele update --no-restart       # Do not restart after installing
+lele update --force            # Allow updating a dev/local build
+```
+
+Options:
+
+| Flag | Description |
+| --- | --- |
+| `-c, --check` | Check only, do not install |
+| `-y, --yes` | Assume yes to prompts |
+| `-v, --version` | Install a specific version |
+| `-f, --force` | Force update of dev builds |
+| `--no-restart` | Skip service restart after install |
+| `--rollback` | Revert to the previous version |
+
+Notes:
+- Downloads are verified against the release `checksums.txt` before install.
+- The previous binary is kept in `~/.lele/backups/` for rollback.
+- Dev builds require `--force`.
+- Can be disabled with `updates.enabled: false` in config.
+
+See [[Self-Update]] for details.
+
+## `lele migrate-storage`
+
+Migrate persistent state from legacy JSON files to SQLite.
+
+```bash
+lele migrate-storage              # Run migration
+lele migrate-storage --dry-run    # Preview without changes
+lele migrate-storage --rollback   # Revert migration
+```
+
 ## `lele migrate`
 
 Options: `--dry-run`, `--refresh`, `--config-only`, `--workspace-only`, `--force`, `--openclaw-home`, `--lele-home`
@@ -96,3 +143,9 @@ lele migrate
 lele migrate --dry-run
 lele migrate --force
 ```
+
+## Related Pages
+
+- [[Getting-Started]]
+- [[Configuration]]
+- [[Self-Update]]

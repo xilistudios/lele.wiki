@@ -33,6 +33,8 @@ Typical files:
 }
 ```
 
+Env override: `LELE_LOGS_PATH`
+
 ## Debugging Gateway Startup
 
 ```bash
@@ -41,7 +43,9 @@ lele gateway --debug
 
 ## Health Endpoints
 
-The gateway exposes `/health` and `/ready` on the configured port.
+The gateway exposes on the configured port:
+- `/health` — Basic health status with uptime
+- `/ready` — Readiness check (checks all registered health checks)
 
 ## What to Check First
 
@@ -55,7 +59,13 @@ The gateway exposes `/health` and `/ready` on the configured port.
 - Check `errors-YYYY-MM-DD.log`
 - Verify channel-specific config values
 
+### Update Issues
+- Run `lele update --check` to see current vs latest
+- Check `errors-YYYY-MM-DD.log` for download/verification failures
+- Run `lele update --rollback` if an update caused problems
+
 ## Related Pages
 
 - [[Deployment]]
 - [[Troubleshooting]]
+- [[Self-Update]]

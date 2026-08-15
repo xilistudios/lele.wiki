@@ -1,6 +1,6 @@
 # Deployment
 
-Practical local deployment considerations for running Lele continuously.
+Practical deployment considerations for running Lele continuously.
 
 ## Main Process
 
@@ -30,10 +30,32 @@ All HTTP services on a single port:
 }
 ```
 
+## Install Options
+
+### Script (Linux/macOS/BSD)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/xilistudios/lele/main/install.sh | sh
+```
+
+### PowerShell (Windows)
+
+```powershell
+irm https://raw.githubusercontent.com/xilistudios/lele/main/install.ps1 | iex
+```
+
+### From Source
+
+```bash
+git clone https://github.com/xilistudios/lele.git
+cd lele
+make build && make install
+```
+
 ## Docker Deployment
 
 ```dockerfile
-FROM golang:1.22-alpine AS builder
+FROM golang:1.25-alpine AS builder
 WORKDIR /app
 COPY . .
 RUN make build
@@ -58,6 +80,73 @@ services:
     command: lele gateway
 ```
 
+## Kubernetes Deployment
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lele
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lele
+  template:
+    metadata:
+      labels:
+        app: lele
+    spec:
+      containers:
+      - name: lele
+        image: lele:latest
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: lele-data
+          mountPath: /root/.lele
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      volumes:
+      - name: lele-data
+        persistentVolumeClaim:
+          claimName: lele-pvc
+```
+
+## Self-Update
+
+Lele can update itself from GitHub Releases (stable channel only), from both the CLI and the Web UI.
+
+CLI:
+```bash
+lele update --check     # check only
+lele update             # install latest (with confirmation)
+lele update --rollback  # restore previous binary from backup
+```
+
+Web UI: Settings → Updates (check, install with progress, rollback).
+
+Behavior:
+- Downloads verified against `checksums.txt` before install
+- Atomic install: new binary written to temp file, then swapped
+- Previous binary backed up to `~/.lele/backups/` (newest 3 kept)
+- Restart uses detected supervisor (systemd user service, or self-exec)
+- Docker deployments detected and refused (update the image instead)
+
+Disable with `updates.enabled: false` in config.
+
+See [[Self-Update]] for details.
+
 ## Health Endpoints
 
 - `/health` — Basic health status with uptime
@@ -71,6 +160,7 @@ The gateway watches the config file and can reload major runtime configuration w
 
 Important paths to back up:
 - `~/.lele/config.json`
+- `~/.lele/lele.db`
 - `~/.lele/workspace/`
 - `~/.lele/logs/` (optional)
 
@@ -81,8 +171,10 @@ Important paths to back up:
 - Prefer explicit provider/model settings
 - Review CORS and token expiry for exposed setups
 - Single port simplifies firewall and reverse proxy configuration
+- Use `lele update --check` in monitoring to track version drift
 
 ## Related Pages
 
+- [[Self-Update]]
 - [[Logging]]
 - [[Security]]
